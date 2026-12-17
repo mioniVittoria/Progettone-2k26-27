@@ -10,6 +10,7 @@ CREATE TABLE Utente (
     nome VARCHAR(100) NOT NULL,
     cognome VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
+    n_telefono VARCHAR(30) NULL,                
     password_hash VARCHAR(255) NOT NULL,
     id_scuderia INT NULL,
     attivo TINYINT(1) NOT NULL DEFAULT 1,
@@ -81,7 +82,8 @@ CREATE TABLE Cavallo (
     proprietario_id INT NULL,
     nome VARCHAR(100) NOT NULL,
     razza VARCHAR(100) NULL,
-    anno_nascita INT NULL,
+    data_nascita DATE NULL,                     
+    descrizione TEXT NULL,                      
     note_pasti TEXT NULL,
     gestione_movimento VARCHAR(255) NULL,
     creato_il TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -108,31 +110,56 @@ CREATE TABLE MovimentiPaddock (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 7. Infrastrutture (campi, tondino, giostra)
+-- 7. Infrastrutture / strutture (campi, tondino, giostra)
 CREATE TABLE Infrastruttura (
     id_infrastruttura INT AUTO_INCREMENT PRIMARY KEY,
     id_scuderia INT NOT NULL,
     nome VARCHAR(100) NOT NULL,
     tipo VARCHAR(50) NULL,
+    tipo_fondo VARCHAR(50) NULL,               
+    utilizzo VARCHAR(100) NULL,                 
+    descrizione TEXT NULL,                      
+    stato ENUM('libero','occupato') NOT NULL DEFAULT 'libero',  
     CONSTRAINT fk_infrastruttura_scuderia
         FOREIGN KEY (id_scuderia) REFERENCES Scuderia(id_scuderia)
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 8. Scadenze sanitarie
-CREATE TABLE ScadenzaSanitaria (
+-- 8. Prenotazione strutture (NUOVA: ER "prenotazione_struttura")
+CREATE TABLE PrenotazioneStruttura (
+    id_prenotazione INT AUTO_INCREMENT PRIMARY KEY,
+    id_infrastruttura INT NOT NULL,
+    id_utente INT NOT NULL,
+    data_ora_prenotazione DATETIME NOT NULL,
+    tempo_utilizzo INT NOT NULL DEFAULT 60,     
+    descrizione VARCHAR(255) NULL,
+    creato_il TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_prenotazione_struttura_data (id_infrastruttura, data_ora_prenotazione),
+    CONSTRAINT fk_prenotazione_infrastruttura
+        FOREIGN KEY (id_infrastruttura) REFERENCES Infrastruttura(id_infrastruttura)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_prenotazione_utente
+        FOREIGN KEY (id_utente) REFERENCES Utente(id_utente)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- 9. Calendario cavalli (MODIFICATO: ex ScadenzaSanitaria, ER "calendario_cavalli")
+CREATE TABLE CalendarioCavallo (
     id_scadenza INT AUTO_INCREMENT PRIMARY KEY,
     id_cavallo INT NOT NULL,
-    tipo_intervento VARCHAR(100) NOT NULL,
-    data_scadenza DATE NOT NULL,
-    note TEXT NULL,
-    stato VARCHAR(30) NOT NULL DEFAULT 'Da fare',
-    CONSTRAINT fk_sanitaria_cavallo
+    nome_evento VARCHAR(100) NOT NULL,          
+    alternanza_giorni INT NULL,                 
+    ultima_data DATE NULL,
+    prossima_data DATE NOT NULL,
+    descrizione TEXT NULL,                      
+    stato VARCHAR(30) NOT NULL DEFAULT 'In programma',  
+    INDEX idx_calendario_prossima (prossima_data),
+    CONSTRAINT fk_calendario_cavallo
         FOREIGN KEY (id_cavallo) REFERENCES Cavallo(id_cavallo)
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 9. Lezioni e iscrizioni
+-- 10. Lezioni e iscrizioni
 CREATE TABLE Lezione (
     id_lezione INT AUTO_INCREMENT PRIMARY KEY,
     id_scuderia INT NOT NULL,
@@ -164,7 +191,7 @@ CREATE TABLE LezioneUtente (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 10. Gare ed eventi sociali
+-- 11. Gare ed eventi sociali
 CREATE TABLE Gara (
     id_gara INT AUTO_INCREMENT PRIMARY KEY,
     id_scuderia INT NOT NULL,
