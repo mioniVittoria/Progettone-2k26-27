@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/auth.php';
 $utenteCorrente = utente_loggato();
+$ruoliCorrenti = ($utenteCorrente && $utenteCorrente['id_scuderia'] !== null)
+    ? ruoli_utente((int) $utenteCorrente['id_utente'])
+    : [];
+$isProprietarioMenu = in_array('ProprietarioScuderia', $ruoliCorrenti, true);
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -22,7 +26,15 @@ $utenteCorrente = utente_loggato();
 </head>
 <body>
 <nav>
-    <strong>🐴 Gestione Scuderia</strong>
+    <span>
+        <strong>🐴 Gestione Scuderia</strong>
+        <?php if ($utenteCorrente && $utenteCorrente['id_scuderia'] !== null): ?>
+            · <a href="index.php">Home</a>
+            <?php if ($isProprietarioMenu): ?>
+                · <a href="utenti.php">Utenti</a>
+            <?php endif; ?>
+        <?php endif; ?>
+    </span>
     <span>
     <?php if ($utenteCorrente): ?>
         <?= e($utenteCorrente['nome'] . ' ' . $utenteCorrente['cognome']) ?>

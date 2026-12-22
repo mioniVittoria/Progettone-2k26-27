@@ -85,3 +85,21 @@ function ha_ruolo(int $idUtente, string $ruolo): bool
 {
     return in_array($ruolo, ruoli_utente($idUtente), true);
 }
+
+function richiedi_ruolo(string ...$ruoliAmmessi): array
+{
+    $u = richiedi_login();
+
+    if ($u['id_scuderia'] === null) {
+        header('Location: scuderia.php');
+        exit;
+    }
+
+    $miei = ruoli_utente((int) $u['id_utente']);
+    if (!array_intersect($ruoliAmmessi, $miei)) {
+        http_response_code(403);
+        exit('Accesso negato: non hai i permessi per questa pagina.');
+    }
+
+    return $u;
+}
