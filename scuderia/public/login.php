@@ -49,6 +49,7 @@ require __DIR__ . '/../includes/header.php';
 <?php if ($messaggio): ?><div class="ok"><?= e($messaggio) ?></div><?php endif; ?>
 <?php if ($errore): ?><div class="errore"><?= e($errore) ?></div><?php endif; ?>
 
+    
 <form method="post">
     <?= csrf_campo() ?>
     <label>Email
