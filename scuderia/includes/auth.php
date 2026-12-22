@@ -103,3 +103,9 @@ function richiedi_ruolo(string ...$ruoliAmmessi): array
 
     return $u;
 }
+
+function data_valida(string $s): bool
+{
+    $d = DateTime::createFromFormat('Y-m-d', $s);
+    return $d !== false && $d->format('Y-m-d') === $s;
+}

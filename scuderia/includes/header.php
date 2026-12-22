@@ -5,6 +5,8 @@ $ruoliCorrenti = ($utenteCorrente && $utenteCorrente['id_scuderia'] !== null)
     ? ruoli_utente((int) $utenteCorrente['id_utente'])
     : [];
 $isProprietarioMenu = in_array('ProprietarioScuderia', $ruoliCorrenti, true);
+$isIstruttoreMenu = in_array('Istruttore', $ruoliCorrenti, true);
+$isPrivatoMenu = in_array('ProprietarioPrivato', $ruoliCorrenti, true);
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -30,6 +32,12 @@ $isProprietarioMenu = in_array('ProprietarioScuderia', $ruoliCorrenti, true);
         <strong>🐴 Gestione Scuderia</strong>
         <?php if ($utenteCorrente && $utenteCorrente['id_scuderia'] !== null): ?>
             · <a href="index.php">Home</a>
+            <?php if ($isProprietarioMenu || $isIstruttoreMenu): ?>
+    · <a href="box.php">Box</a>
+<?php endif; ?>
+<?php if ($isProprietarioMenu || $isIstruttoreMenu || $isPrivatoMenu): ?>
+    · <a href="cavalli.php">Cavalli</a>
+<?php endif; ?>
             <?php if ($isProprietarioMenu): ?>
                 · <a href="utenti.php">Utenti</a>
             <?php endif; ?>
