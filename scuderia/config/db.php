@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 const DB_HOST = 'localhost';
 const DB_NAME = 'gestione_scuderia';
-const DB_USER = 'root';   // cambia in base al tuo ambiente
-const DB_PASS = 'root';       // XAMPP: vuota; MAMP: 'root'
+const DB_USER = 'root';   
+const DB_PASS = 'root';      
 
 function db(): PDO
 {

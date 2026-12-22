@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: login.php');
             exit;
         } catch (PDOException $ex) {
-            if ($ex->getCode() === '23000') {          // violazione UNIQUE su email
+            if ($ex->getCode() === '23000') {          
                 $errori[] = 'Esiste già un account con questa email.';
             } else {
                 throw $ex;

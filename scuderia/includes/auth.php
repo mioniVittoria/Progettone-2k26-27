@@ -7,13 +7,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/** Escape per l'output HTML */
+
 function e(?string $s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Token CSRF: da inserire in ogni form POST */
+
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -36,7 +36,7 @@ function csrf_verifica(): void
     }
 }
 
-/** Restituisce l'utente loggato (dal DB) oppure null */
+
 function utente_loggato(): ?array
 {
     if (empty($_SESSION['id_utente'])) {
@@ -57,7 +57,7 @@ function utente_loggato(): ?array
     return $utente;
 }
 
-/** Da chiamare all'inizio delle pagine riservate */
+
 function richiedi_login(): array
 {
     $u = utente_loggato();
@@ -68,7 +68,7 @@ function richiedi_login(): array
     return $u;
 }
 
-/** Elenco dei nomi dei ruoli di un utente */
+/** Elenco ruoli utente */
 function ruoli_utente(int $idUtente): array
 {
     $stmt = db()->prepare(

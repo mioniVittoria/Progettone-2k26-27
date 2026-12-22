@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);               // previene il session fixation
         $_SESSION['id_utente'] = (int) $riga['id_utente'];
 
-        // Aggiorna l'hash se l'algoritmo di default è cambiato
+        // aggiorna hash
         if (password_needs_rehash($riga['password_hash'], PASSWORD_DEFAULT)) {
             $upd = db()->prepare('UPDATE Utente SET password_hash = :h WHERE id_utente = :id');
             $upd->execute(['h' => password_hash($password, PASSWORD_DEFAULT), 'id' => $riga['id_utente']]);
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Messaggio generico: non riveli se l'email esiste o meno
+    
     $errore = 'Email o password errate.';
 }
 

@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $azione = $_POST['azione'] ?? '';
     $pdo = db();
 
-    // ---------- CREA UNA NUOVA SCUDERIA ----------
+    // nuva scuderia
     if ($azione === 'crea') {
         $nomeScuderia = trim($_POST['nome_scuderia'] ?? '');
 
@@ -31,10 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo->beginTransaction();
 
-                // Genera un codice invito univoco (riprova se capita un duplicato)
+                // genera cod univoco per la scuderia
                 $idScuderia = null;
                 for ($i = 0; $i < 5 && $idScuderia === null; $i++) {
-                    $codiceNuovo = strtoupper(bin2hex(random_bytes(4)));   // es. 9F3A1C7B
+                    $codiceNuovo = strtoupper(bin2hex(random_bytes(4)));  
                     try {
                         $stmt = $pdo->prepare(
                             'INSERT INTO Scuderia (nome_scuderia, codice_invito, proprietario_id)
@@ -56,11 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Impossibile generare un codice invito.');
                 }
 
-                // Collega l'utente alla scuderia
+                // utente -> scuderia
                 $stmt = $pdo->prepare('UPDATE Utente SET id_scuderia = :s WHERE id_utente = :u');
                 $stmt->execute(['s' => $idScuderia, 'u' => $idUtente]);
 
-                // Assegna il ruolo ProprietarioScuderia
+                // ruolo prop scuderia
                 $stmt = $pdo->prepare(
                     "INSERT INTO UtenteRuolo (id_utente, id_ruolo)
                      SELECT :u, id_ruolo FROM Ruolo WHERE nome_ruolo = 'ProprietarioScuderia'"
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---------- ENTRA CON CODICE INVITO ----------
+    // cod invito
     if ($azione === 'entra') {
         $codice = strtoupper(trim($_POST['codice'] ?? ''));
         $ruoloScelto = $_POST['ruolo'] ?? 'Allievo';
